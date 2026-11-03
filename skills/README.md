@@ -24,7 +24,7 @@ Skills load at session start. After copying, open a fresh Claude Code session in
 |---|---|---|
 | [competitor-teardown](competitor-teardown/) | Analyze competitor websites — positioning, case study quality, deep sales-motion teardown, cross-competitor synthesis. | Project-level |
 | [estimate](estimate/) | Quick project estimation from a job post or project description — phase breakdown, cost range, timeline, risks, and bid recommendation. | User-level (`~/.claude/skills/`) |
-| [loop-break](loop-break/) | Breaks psychological thought loops using clinically grounded pattern interrupts. Applies to business ruts, marketing blind spots, relationship patterns, and creative blocks. | User-level (`~/.claude/skills/`) |
+| [loop-break](loop-break/) | Breaks psychological thought loops using pattern interrupts drawn from published psychology research. Applies to business ruts, marketing blind spots, relationship patterns, and creative blocks. | User-level (`~/.claude/skills/`) |
 
 ## Convention for adding a new skill
 

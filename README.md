@@ -1,44 +1,47 @@
 # Personal Brain
 
-Persistent context for AI sessions. Markdown + git. Works on any machine, any AI tool that can read files.
+A memory for Claude Code that you own: plain markdown files in your own private git repo, loaded automatically at the start of every session.
 
-## What This Is
+This is a public template of the system I use for my own AI work.
 
-A folder of markdown files containing everything an AI session needs to work with you without re-explaining context every time:
+## The problem
 
-- Who you are (identity, role, voice, preferences)
-- What you're building (ventures, active projects, customers)
-- How you work (rules, anti-patterns, style)
-- What's been tried (project history, dead experiments, wins)
-- Reference material (research, competitive analysis, best practices)
+A new AI session doesn't know your clients, your rules, or what you've already tried, so you either explain it all again or it guesses.
 
-The brain is the markdown files. Everything else is a disposable consumer.
+## What it does
 
-## Quick Start
+- **Loads your context at startup:** your rules, plus a routing table that tells the AI which file to read for which task.
+- **Finds the right file:** keywords in your prompt point to the matching file.
+- **Captures what you tell it to remember:** phrases like "from now on" send your message to an inbox for you to review, so your curated files stay clean.
+- **Syncs between computers:** it pulls at session start, then commits and pushes at session end.
+- **Includes three skills:** competitor teardown, project estimation, and loop-break.
 
-```bash
-# 1. Fork this repo on GitHub, then clone your fork
-git clone https://github.com/YOUR_USERNAME/personal-brain.git ~/personal-brain
+## Why it's built this way
 
-# 2. Fill in your profile
-#    Edit context/preferences/profile.md with your info
-#    Edit context/preferences/writing-style.md with your voice
+The files are the source of truth, so you can read, edit, and move them, and any AI tool that can read files can use them. The hooks make no AI calls, so they stay fast and free.
 
-# 3. Register the plugin with Claude Code
-cp ~/personal-brain/bootstrap/claude-settings.json.template ~/.claude/settings.json
-#    (edit pluginDirs path if you cloned elsewhere)
+## Quick start
 
-# 4. Start Claude Code — brain auto-loads
-```
+**Keep your copy private. Do not fork this repo.** Forks of a public repo are public, and the sync hook pushes everything in the folder.
 
-See `SETUP.md` for the full walkthrough.
+1. Create an empty private repo on GitHub, then run:
+
+   ```bash
+   git clone https://github.com/tw-zues/personal-brain.git ~/personal-brain
+   cd ~/personal-brain
+   git remote set-url origin https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git
+   git push -u origin main
+   ```
+
+2. Fill in `context/preferences/profile.md` and `writing-style.md`.
+3. Follow `SETUP.md` to register the hooks. Merge the settings into your existing `~/.claude/settings.json` rather than overwriting it.
 
 ## How To Use It (For Any AI Session)
 
 **On every session, in this order:**
 
-1. Read `CLAUDE.md` — session behavior directive
-2. Read `ARCHITECTURE.md` — system design + routing table (which files to read for which task)
+1. Read `CLAUDE.md`: session behavior directive
+2. Read `ARCHITECTURE.md`: system design + routing table (which files to read for which task)
 3. Match the current task to the routing table
 4. Read the relevant `_INDEX.md` files
 5. Read only the specific files the task needs
@@ -54,7 +57,7 @@ personal-brain/
 ├── README.md              <- This file.
 ├── SETUP.md               <- New-machine setup walkthrough.
 ├── bootstrap/             <- Templates for per-machine config (settings.json).
-├── .claude-plugin/        <- Plugin scaffold: hooks, slash commands, scripts.
+├── .claude-plugin/        <- Hooks, slash command files, scripts.
 ├── context/
 │   ├── _inbox.md          <- Unsorted captures. Review and file periodically.
 │   ├── customers/         <- One file per client/prospect.
@@ -74,7 +77,7 @@ Every `context/` subdirectory has an `_INDEX.md` file describing its contents. R
 1. **Session start:** `git pull` to get the latest brain from any other machine
 2. **Session end:** `git commit && push` to save new context
 
-If using the Claude Code plugin, hooks handle sync automatically (`sync-start.sh` and `sync-stop.sh`).
+Once the hooks are registered, they handle sync automatically (`sync-start.sh` and `sync-stop.sh`).
 
 If running manually: just `git pull` before working and `git push` when done.
 
@@ -106,14 +109,14 @@ After filing, update the directory's `_INDEX.md`.
 
 This is a template. Make it yours:
 
-1. **Fill in your profile** — `context/preferences/profile.md`
-2. **Add your writing style** — `context/preferences/writing-style.md`
-3. **Add your first customer** — copy `context/customers/_TEMPLATE.md`
-4. **Add your first venture** — copy `context/ventures/_TEMPLATE.md`
-5. **Customize the routing table** — edit `ARCHITECTURE.md` to match your work
-6. **Add keyword triggers** — edit `.claude-plugin/hooks/keyword-map.json`
-7. **Add slash commands** — create new `.md` files in `.claude-plugin/commands/`
+1. **Fill in your profile**: `context/preferences/profile.md`
+2. **Add your writing style**: `context/preferences/writing-style.md`
+3. **Add your first customer**: copy `context/customers/_TEMPLATE.md`
+4. **Add your first venture**: copy `context/ventures/_TEMPLATE.md`
+5. **Customize the routing table**: edit `ARCHITECTURE.md` to match your work
+6. **Add keyword triggers**: edit `.claude-plugin/hooks/keyword-map.json`
+7. **Adapt the slash command files**: create new `.md` files in `.claude-plugin/commands/`
 
 ## License
 
-MIT
+MIT. See `LICENSE`.

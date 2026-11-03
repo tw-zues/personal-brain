@@ -207,11 +207,11 @@ When new information arrives, follow this decision tree:
 
 ---
 
-## Hook System (Claude Code Plugin)
+## Hook System (Claude Code)
 
 The brain uses Claude Code's hook system for automatic sync and context injection.
 
-All hooks live under `.claude-plugin/hooks/`. Claude Code loads them automatically when the brain is listed in the user's `pluginDirs`.
+All hooks live under `.claude-plugin/hooks/`. They are registered in the `hooks` block of `~/.claude/settings.json`; see `SETUP.md`.
 
 | File | Event | Purpose |
 |---|---|---|
@@ -241,12 +241,12 @@ This brain is platform-agnostic by design:
 - **To switch platforms:** copy the folder, rename CLAUDE.md, done.
 
 ### To install on a new machine
-1. `git clone https://github.com/YOUR_USERNAME/personal-brain.git ~/personal-brain`
-2. Add that path to `pluginDirs` in `~/.claude/settings.json`
+1. `git clone https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git ~/personal-brain`
+2. Register the hooks in `~/.claude/settings.json` (see `SETUP.md`)
 3. Ensure `python3`, `git`, and `bash` are on PATH
 4. Start Claude Code. First SessionStart does `git pull`, loads brain, running.
 
-**No hardcoded paths anywhere.** All hook scripts resolve root via `$CLAUDE_PLUGIN_ROOT` with script-relative fallback.
+**No hardcoded paths in the scripts.** Hook scripts find the brain relative to their own location. Only `~/.claude/settings.json` holds the path, per machine.
 
 ---
 
@@ -254,7 +254,7 @@ This brain is platform-agnostic by design:
 
 - **Add a keyword-triggered context pointer:** edit `.claude-plugin/hooks/keyword-map.json`
 - **Add a memory trigger phrase:** edit the `TRIGGERS` regex in `capture.py`
-- **Add a new hook event:** add a script under `.claude-plugin/hooks/`, register in `hooks.json`, use `_utils.brain_root()` for paths
+- **Add a new hook event:** add a script under `.claude-plugin/hooks/`, register it in `bootstrap/claude-settings.json.template` and your `~/.claude/settings.json`, use `_utils.brain_root()` for paths
 - **Add a new routing row:** edit the Context Routing table above
 - **Add a new directory:** create the directory, add `_INDEX.md`, add a row to the Room Descriptions table
 
