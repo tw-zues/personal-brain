@@ -1,7 +1,7 @@
 """Shared helpers for Personal Brain hooks.
 
 Keeps path resolution and logging consistent across hooks so they behave
-identically on every machine. All hooks must fail silently (exit 0) — a
+identically on every machine. All hooks must fail silently (exit 0) - a
 broken hook must never block the session.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ def brain_root() -> Path:
 def log(hook: str, msg: str) -> None:
     """Append a timestamped line to logs/<hook>.log.
 
-    Silent on failure — logging must never break a hook.
+    Silent on failure - logging must never break a hook.
     """
     try:
         root = brain_root()

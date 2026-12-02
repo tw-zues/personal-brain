@@ -1,93 +1,94 @@
-"""SessionStart hook: inject the core directive, routing table, and directory indexes.
+"""SessionStart hook: hand the session its map of the brain.
 
-On every session start, the brain injects:
-1. CLAUDE.md — session behavior rules
-2. The routing table from ARCHITECTURE.md — the "librarian" that maps tasks to files
-3. All _INDEX.md files — room descriptions for every directory
-4. A flat file listing as fallback
+The brain loads as a pyramid, smallest piece first:
 
-This means every session starts knowing WHERE to look, not just WHAT exists.
+1. The core (AGENTS.md) loads through the import line in ~/.claude/CLAUDE.md,
+   so it is always there in full. This hook does not send it.
+2. This hook sends the next layer down: any health problems, the routing
+   table from ARCHITECTURE.md, and where each room's _INDEX.md lives.
+3. Indexes and files are read on demand, only when a task needs them.
 
-Portable: discovers the brain root via CLAUDE_PLUGIN_ROOT or script-relative
-fallback. No hardcoded user paths.
+Why so little: Claude Code shows only a short preview of hook text longer
+than 10,000 characters. A hook that sends every index and a full file list
+passes that limit once the brain has a few hundred files, and then almost
+none of it arrives. Keep this layer small and let the session read the rest.
+
+Portable: finds the brain from this file's own location. No user paths.
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+from pathlib import Path
 
 from _utils import brain_root, log, safe_exit
 
+HOOK_TEXT_LIMIT = 10_000
 
-def extract_routing_table(architecture_path) -> str:
-    """Extract the Context Routing section from ARCHITECTURE.md."""
+
+def extract_routing_table(architecture_path: Path) -> str:
+    """The "## Context Routing" section of ARCHITECTURE.md, up to the next "## " heading."""
     if not architecture_path.exists():
         return ""
     text = architecture_path.read_text(encoding="utf-8")
-    # Extract from "## Context Routing" to the next "## " heading
-    match = re.search(
-        r"(## Context Routing.*?)(?=\n## |\Z)",
-        text,
-        re.DOTALL,
-    )
+    match = re.search(r"(## Context Routing.*?)(?=\n## |\Z)", text, re.DOTALL)
     return match.group(1).strip() if match else ""
 
 
-def collect_indexes(context_dir) -> str:
-    """Read all _INDEX.md files and concatenate them."""
-    if not context_dir.exists():
-        return ""
-    parts = []
-    for idx_path in sorted(context_dir.rglob("_INDEX.md")):
-        rel = idx_path.relative_to(context_dir).as_posix()
-        content = idx_path.read_text(encoding="utf-8").strip()
-        parts.append(f"--- {rel} ---\n{content}")
-    return "\n\n".join(parts)
+def core_is_imported(root: Path) -> bool:
+    try:
+        text = (Path.home() / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
+    except Exception:
+        return False
+    return f"{root.name}/AGENTS.md" in text.replace("\\", "/")
+
+
+def build(root: Path, with_health: bool = True) -> str:
+    context_dir = root / "context"
+    routing = extract_routing_table(root / "ARCHITECTURE.md")
+    indexes = sorted(p.relative_to(root).as_posix() for p in context_dir.glob("*/_INDEX.md"))
+    context = (
+        f"=== YOUR BRAIN IS AT {root.as_posix()} ===\n"
+        "Paths below are relative to that folder.\n\n"
+        "=== CONTEXT ROUTING (match the task, then read only what it needs) ===\n"
+        + routing
+        + "\n\n=== ROOM INDEXES (read one when the routing table points to its room) ===\n"
+        + "\n".join(f"- {f}" for f in indexes)
+    )
+
+    # Fallback: on a computer whose ~/.claude/CLAUDE.md doesn't import the
+    # core yet, send the core too, as long as everything still fits.
+    core_path = root / "AGENTS.md"
+    if not core_is_imported(root) and core_path.exists():
+        core = core_path.read_text(encoding="utf-8")
+        if len(core) + len(context) + 1500 < HOOK_TEXT_LIMIT:
+            context = "=== BRAIN CORE (AGENTS.md; this computer doesn't import it yet) ===\n" + core + "\n\n" + context
+
+    if not with_health:
+        return context
+    # Health problems go first, where they are seen even if the rest is cut.
+    try:
+        import brain_health
+        banner = brain_health.startup_banner(len(context))
+        if banner:
+            log("load-brain", "health: " + banner.splitlines()[0])
+    except Exception as e:
+        banner = f"=== BRAIN HEALTH: the health check itself failed ({type(e).__name__}: {e}) ===\n\n"
+    return banner + context
 
 
 def main() -> None:
     try:
         root = brain_root()
-        directive_path = root / "CLAUDE.md"
-        architecture_path = root / "ARCHITECTURE.md"
-        context_dir = root / "context"
-
-        # 1. Core directive
-        directive = directive_path.read_text(encoding="utf-8") if directive_path.exists() else ""
-
-        # 2. Routing table (the librarian)
-        routing = extract_routing_table(architecture_path)
-
-        # 3. All directory indexes (room descriptions)
-        indexes = collect_indexes(context_dir)
-
-        # 4. Flat file listing (fallback)
-        files: list[str] = []
-        if context_dir.exists():
-            for p in sorted(context_dir.rglob("*")):
-                if p.is_file() and not p.name.startswith("."):
-                    rel = p.relative_to(context_dir).as_posix()
-                    files.append(rel)
-
-        context = (
-            "=== BRAIN CORE DIRECTIVE ===\n"
-            + directive
-            + "\n\n=== CONTEXT ROUTING (use this to find the right files) ===\n"
-            + routing
-            + "\n\n=== DIRECTORY INDEXES (room descriptions) ===\n"
-            + indexes
-            + "\n\n=== ALL FILES (fallback — prefer routing table + indexes above) ===\n"
-            + "\n".join(files)
-        )
-
+        context = build(root, with_health="--no-health" not in sys.argv)
         print(json.dumps({
             "hookSpecificOutput": {
                 "hookEventName": "SessionStart",
                 "additionalContext": context,
             }
         }))
-        log("load-brain", f"loaded {len(files)} context files, routing table, and {indexes.count('_INDEX.md')} indexes from {root}")
+        log("load-brain", f"sent {len(context):,} characters from {root}")
     except Exception as e:
         safe_exit("load-brain", e)
 

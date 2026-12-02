@@ -1,10 +1,10 @@
 ---
 description: "Structure partnerships with collaborators, referral partners, or other businesses. Helps think through deal structures, terms, and outreach."
-argument-hint: "<partnership question> — e.g., 'how should I structure this referral deal?' or 'what terms should this partnership have?'"
+argument-hint: "<partnership question> - e.g., 'how should I structure this referral deal?' or 'what terms should this partnership have?'"
 allowed-tools: Read, Write, Glob, Grep
 ---
 
-# /partnership-coach — Partnership Structuring Advisor
+# /partnership-coach - Partnership Structuring Advisor
 
 Help think through partnership deals, structures, and outreach.
 
@@ -18,10 +18,10 @@ Help think through partnership deals, structures, and outreach.
 
 Every partnership decision should answer:
 
-1. **Commercial model** — referral / white-label / subcontract / co-delivery
-2. **Who owns the client relationship** — explicit, not implied
-3. **What you commit to** — response time, quality, pricing
-4. **Exit conditions** — what if they want out, what if you can't deliver
+1. **Commercial model** - referral / white-label / subcontract / co-delivery
+2. **Who owns the client relationship** - explicit, not implied
+3. **What you commit to** - response time, quality, pricing
+4. **Exit conditions** - what if they want out, what if you can't deliver
 
 ## Output Format
 

@@ -1,261 +1,253 @@
-# Personal Brain — System Architecture
+# Personal Brain: Architecture
 
 **Created:** YYYY-MM-DD
 **Last verified:** YYYY-MM-DD
 
----
-
-## Purpose
-
-This brain exists to give every AI session deep context beyond the prompt. The measure of success: when you type a prompt, the session already knows enough to avoid wrong assumptions.
-
-Every file in this brain exists to eliminate a category of guessing.
+This file is the reference behind the core (`AGENTS.md`): how the brain is laid out, how an AI finds the right file, how files are written, and how the brain stays healthy as it grows.
 
 ---
 
-## Design Doctrine
+## Design rules
 
-### 1. The brain IS the markdown files. Everything else is a disposable consumer.
-
-Markdown + git is the most durable format in computing. If Claude Code dies, Obsidian dies, or any tool built on top of this brain dies, the brain itself is unchanged. Any tool that reads these files is a consumer, not a dependency.
-
-**Corollary:** Never restructure the brain to accommodate a specific tool. Tools adapt to the brain, not the other way around.
-
-### 2. Tool independence above all.
-
-No paid services. No databases. No runtime dependencies. No APIs required to read the brain. A human with a text editor and a folder can use this brain. An LLM with file-read access can use this brain. That's the only requirement, forever.
-
-### 3. The brain scales by growing, never by migrating.
-
-New information = new files or updated files. Never a migration to a new system. The folder structure and conventions handle 50 files and 5,000 files the same way, because every directory has an index and every file has metadata.
-
-### 4. Context injection is the primary job.
-
-The brain is optimized for **retrieval** — quickly identifying and loading the right 3-8 files for any given task. Storage is already solved (markdown). The hard problem is: which files does this session need?
+1. **The brain is the markdown files.** Everything else (hooks, scripts, any AI tool) reads them and can be replaced. If every tool here stopped working, you could still open the folder in a text editor.
+2. **No tool lock-in.** No database, no paid service, no API needed to read the brain. Never restructure the brain to suit one tool.
+3. **Grow by adding files, never by moving to a new system.** The same layout works at 50 files and at 5,000, because every room has an index and big rooms split into smaller ones.
+4. **The hard problem is retrieval.** Storing text is easy. Getting the right 3 to 8 files in front of the AI for a task is the whole job, and the routing table and indexes exist for that.
+5. **The brain holds what you learned, never the raw material.** Exports and recordings stay outside it (`INGEST.md`).
 
 ---
 
-## Context Routing — The Librarian
+## How the brain loads (the pyramid)
 
-**How retrieval works:** Read this routing table first. Match the task to the right rooms. Read each room's `_INDEX.md` to find the specific files. Read only what the task needs. Never scan all files.
+| Layer | What | How it arrives | Size |
+|---|---|---|---|
+| 1. Core | `AGENTS.md` | Loaded in full at the start of every session | About one page. Keep it that way |
+| 2. Map | The routing table below, and the list of room indexes | Sent by the session-start hook | Must stay under 10,000 characters |
+| 3. Index | One room's `_INDEX.md` | The AI reads it when the routing table points to that room | One line per file |
+| 4. File | The file itself | The AI reads it when the index says it is the right one | See "Scaling" |
+
+An AI that loads everything at once reads none of it well. Each layer exists so the next one can stay unread until it is needed.
+
+---
+
+## Context Routing
+
+**How retrieval works:** match the task to a row. Read that room's `_INDEX.md`. Read only the files the task needs. Never scan every file.
 
 | If the task involves... | Start here | Then check if needed |
 |---|---|---|
-| A specific client or prospect | `customers/{name}.md` | `ventures/` for capabilities |
-| Writing copy or content | `preferences/writing-style.md` | The specific project in `projects/` |
-| Business positioning or pitching | `ventures/{name}.md` | `customers/` for proof points, `projects/case-studies/` |
-| A new campaign or initiative | Active files in `projects/` + `research/` | `history/` for what's been tried |
-| An RFP or proposal | `ventures/{name}.md` + `projects/case-studies/` | `customers/` for relevant past work |
-| How you think or make decisions | `preferences/profile.md` | `history/thinking-patterns.md` |
-| Writing in your voice | `preferences/writing-style.md` | `history/` for communication patterns |
-| Pipeline, deals, or CRM status | Relevant files in `projects/` | `customers/` for the specific deal |
-| What's been tried before | `history/` files | `projects/` for experiment results |
-| Brain architecture or maintenance | This file (`ARCHITECTURE.md`) | `CLAUDE.md` for session behavior |
-| Something not in the table | Read `_INDEX.md` files in likely directories | Ask if nothing matches |
+| A person in your life or work | `people/{name}.md` | `customers/` if they are also a client |
+| A client or prospect | `customers/{name}.md` | `ventures/` for what you offer them |
+| A business or organization you run | `ventures/{name}.md` | `projects/` for active work |
+| A project or anything with a start and an end | `projects/{name}.md` | `history/` for what was tried before |
+| Writing in your voice | `preferences/writing-style.md` | `preferences/profile.md` |
+| How you think, decide or like to work | `preferences/profile.md` | `history/` |
+| Something you researched | `research/{topic}.md` | `sources/` for where it came from |
+| What was said in a past conversation, call or meeting | `records/_INDEX.md`, then that month's `_INDEX.md` | `people/{name}.md` for pointers to records |
+| What was tried before, and how it went | `history/` | `projects/_archived/` |
+| Importing data, or "is X in the brain yet?" | `INGEST.md` and `sources/_INDEX.md` | The source's file in `sources/` |
+| Connecting an AI tool | `TOOLS.md` | `SETUP.md` |
+| How the brain works or how to maintain it | This file | `AGENTS.md` |
+| Something not in this table | The `_INDEX.md` of the two most likely rooms | Ask if nothing matches |
 
-**Fallback rule:** If unsure which room, read the `_INDEX.md` of the 2 most likely directories. If still unsure, ask rather than scanning everything.
+**Keep this table short.** It is sent at every session start. Add a row when a kind of task keeps landing in the wrong room, and remove rows you never use.
 
 ---
 
-## Folder Structure
+## Rooms
 
 ```
 personal-brain/
-├── ARCHITECTURE.md          <- You are here. System design, routing, conventions.
-├── CLAUDE.md                <- Session behavior: what to do on every session.
-├── README.md                <- Public-facing repo description.
+├── AGENTS.md            The core. Any AI tool reads this first.
+├── CLAUDE.md            One line that imports AGENTS.md for Claude Code.
+├── ARCHITECTURE.md      This file.
+├── INGEST.md            How to bring existing data in.
+├── TOOLS.md             How to connect each kind of AI tool.
+├── SETUP.md             Setting up a computer.
 ├── context/
-│   ├── _inbox.md            <- Unsorted captures. Review and file periodically.
-│   ├── customers/           <- One file per client/prospect. Active relationships.
-│   │   ├── _INDEX.md        <- Room description. Read before opening files.
-│   │   ├── _archived/       <- Retired client files (historical, not active).
-│   │   └── {name}.md
-│   ├── history/             <- Reference material from past. Rarely changes.
-│   │   ├── _INDEX.md
-│   │   └── {topic}.md
-│   ├── preferences/         <- Your identity, style, rules. Durable.
-│   │   ├── _INDEX.md
-│   │   └── {topic}.md
-│   ├── projects/            <- Active and recent work. Changes frequently.
-│   │   ├── _INDEX.md
-│   │   ├── _archived/       <- Completed or abandoned projects.
-│   │   ├── case-studies/    <- Proof points. Rarely changes.
-│   │   └── {project}.md
-│   ├── research/            <- Market data, competitive intel. Load on demand.
-│   │   ├── _INDEX.md
-│   │   └── {topic}.md
-│   └── ventures/            <- Business entities you operate.
-│       ├── _INDEX.md
-│       └── {entity}.md
+│   ├── _inbox.md        Things waiting to be filed. Kept short.
+│   ├── preferences/     Who you are, your voice, your rules.
+│   ├── people/          One file per person who matters.
+│   ├── customers/       One file per client or prospect.
+│   ├── ventures/        One file per business or organization you run.
+│   ├── projects/        Active and recent work.
+│   ├── research/        Things you looked into.
+│   ├── history/         Patterns and lessons from your past.
+│   ├── records/         Whole transcripts of conversations and calls, by month.
+│   ├── sources/         One file per pile of raw data: where it is, what was imported.
+│   └── memory/          Notes saved by an AI tool's built-in memory.
+├── tools/               Scripts for importing data. Run by hand.
+├── skills/              Reusable instructions for specific jobs.
+├── .claude-plugin/      Hooks (load, find, sync, health) and command files.
+├── bootstrap/           Settings template and the paste-in core for chat tools.
+├── raw/                 Optional scratch space. Ignored by git, never synced.
+└── logs/                Hook logs. Ignored by git.
 ```
 
-### Room Descriptions
+| Room | Holds | Goes stale |
+|---|---|---|
+| `preferences/` | Identity, voice, working rules | Rarely |
+| `people/` | Who someone is to you, how to work with them, open threads | Sometimes |
+| `customers/` | Deal status, contacts, history with a client | Quickly |
+| `ventures/` | What a business is, who is in it, what it offers | Rarely |
+| `projects/` | Goal, status, decisions, results | Often |
+| `research/` | Findings with their sources and dates | As the world moves |
+| `history/` | What happened and what you learned from it | Rarely |
+| `records/` | Conversations, calls and voice notes kept whole, one file each, in a folder per month with its own index | Never. A record is what was said that day |
+| `sources/` | The record of each import: location of the raw data, plan, progress | When you import |
+| `memory/` | Short notes an AI saved about how to work with you | Sometimes |
 
-| Directory | What it holds | When to read | Staleness risk |
-|---|---|---|---|
-| `customers/` | One file per named client/prospect. Deal status, contacts, history. | When the task names a company or person | High — deal statuses change fast |
-| `history/` | Synthesized patterns from your past. Thinking patterns, communication style, business history. | When the task benefits from historical context | Low — patterns are durable |
-| `preferences/` | Your identity, writing style, coding rules. | Almost always — these are the "always-load" files | Very low — identity and style are stable |
-| `projects/` | Active campaigns, analyses, experiments, case studies. | When working on a specific initiative | Medium — active projects evolve |
-| `research/` | Market research, competitive analysis, tool/repo evaluations. | When evaluating a market, offer, or tool | Medium — markets shift |
-| `ventures/` | Business entity profiles. Company info, team, differentiators. | When positioning, pitching, or writing about your business | Low — company identity is stable |
+These rooms are a starting set. If your life does not have customers, delete that room and its routing row. Add a room only when a kind of information keeps turning up with nowhere to go, and ask the owner before creating one.
 
 ---
 
-## The Index System
+## Indexes
 
-Every directory has an `_INDEX.md` file. This is the "room description on the door" — an LLM reads it before opening any files in the directory.
+Every room has an `_INDEX.md`. It is the sign on the door: an AI reads it to decide which file to open, without opening any.
 
-### Index Format
 ```
-# {Directory Name} — Index
+# {Room} - Index
 
 **Last updated:** YYYY-MM-DD
 
-## Active Files
-- **filename.md** — One-line description. (Last verified: YYYY-MM-DD)
+## Active
+- **filename.md** - What is in it and when you would need it, in one sentence. (Last verified: YYYY-MM-DD)
 
 ## Archived
-- **_archived/old-file.md** — Why archived. (Archived: YYYY-MM-DD)
+- **_archived/old-file.md** - Why it was archived. (Archived: YYYY-MM-DD)
 ```
 
-### Index Maintenance
-- When adding a file to a directory, add it to the index.
-- When archiving a file, move its entry to the Archived section.
-- When updating a file significantly, update its one-line description.
-- Indexes are the cheapest thing to regenerate — if one gets stale, rebuild it from the directory contents.
+**How to write an index line**
+
+- Write it for someone deciding whether to open the file. Name the person, company, topic and time period.
+- Weak: `- **notes.md** - Notes.` Strong: `- **lake-house-purchase.md** - Buying the lake house, 2023 to 2024: the offers, the inspection problems, the lender, and what we would do differently.`
+- Write the file name in bold exactly as it is on disk. The health check matches on it.
+- One sentence. If a file needs three sentences to describe, it holds three topics and should be split.
+
+**Keeping indexes true**
+
+- Add the line in the same step as creating the file. Change the line when the file's subject changes. Move the line to Archived when the file moves.
+- The health check lists files an index is missing and index lines whose file is gone: `python .claude-plugin/hooks/brain_health.py`.
+- An index is cheap to rebuild. If one is badly out of date, ask your AI to read every file in the room and write the index again from scratch.
 
 ---
 
-## File Conventions
+## Finding things by keyword
 
-### Naming
-- Lowercase, hyphen-separated: `acme-corp.md`
-- Descriptive enough to identify content from the filename alone
-- Prefix with `_` for system files: `_INDEX.md`, `_TEMPLATE.md`, `_archived/`
+`.claude-plugin/hooks/keyword-map.json` maps words to files. When a prompt contains the word, the hook tells the AI which file is probably relevant. It sends a pointer, never the file.
 
-### Required Headers (for files with factual claims)
+```json
+{
+  "lake house": "projects/lake-house-purchase.md",
+  "dana": "people/dana-reyes.md"
+}
 ```
+
+Add an entry for names and terms you use often, especially ones the routing table would not catch. Keys are lowercase and match anywhere in the prompt, so prefer specific phrases over short common words.
+
+---
+
+## Scaling
+
+| When | Do this |
+|---|---|
+| A room passes about 50 files | Split it into subfolders, each with its own `_INDEX.md`. The room's index then lists the subfolders, one line each |
+| A file passes about 300 lines | Split it by topic or by time period, and index each part |
+| The routing table passes about 20 rows | Merge rows that point to the same room |
+| The session-start text passes 10,000 characters | Shorten the routing table. The health check reports this |
+| The inbox passes about 50 entries | File or delete. Do not let it grow |
+
+The numbers are starting points that worked in practice, not limits a tool enforces, except the 10,000 characters, which is where Claude Code stops showing hook text in full.
+
+---
+
+## Writing a file
+
+**Naming:** lowercase with hyphens, clear from the name alone: `dana-reyes.md`, `lake-house-purchase.md`. System files start with an underscore: `_INDEX.md`, `_TEMPLATE.md`, `_archived/`.
+
+**Top of every file with facts in it:**
+
+```
+source: <tool> | model: <id> | machine: <computer> | date: YYYY-MM-DD
+
 **Created:** YYYY-MM-DD
 **Last verified:** YYYY-MM-DD
 ```
 
-### Source/Confidence Tagging
+- `Created` is when the file was first written. `Last verified` is the last time a person, or a session checking against a real source, confirmed it is still true.
+- Editing a file is not verifying it. Bump `Last verified` only when the content was checked.
+- More than 60 days past `Last verified`, a file with numbers, statuses or claims about the outside world is stale. The AI says so before relying on it.
 
-Not all information is equally trustworthy. When writing or updating a file, tag claims with their source so future sessions know how much weight to give them.
+**Say where each fact came from.** Tag the claims a later decision might rest on.
 
-| Tag | Meaning | Example |
+| Tag | Meaning | How far to trust it |
 |---|---|---|
-| `(source: direct)` | Said explicitly in conversation | "No closed deals from cold email" |
-| `(source: API pull, YYYY-MM-DD)` | Pulled from a live API | Campaign metrics, deal counts |
-| `(source: synthesized)` | Extracted from conversation history by AI | Thinking patterns, business history |
-| `(source: inferred)` | AI analysis or interpretation, not directly stated | "Highest-engagement unconverted prospect" |
-| `(source: external research)` | From web search, competitor analysis, market data | TAM estimates, competitor pricing |
+| `(source: direct)` | The owner said it | Trust it unless it is clearly out of date |
+| `(source: document, name, date)` | Read from a specific document or export | Trust it, and check the date |
+| `(source: live data, YYYY-MM-DD)` | Pulled from an account or system on that date | True on that date |
+| `(source: synthesized)` | An AI's summary of a large amount of material | Best available. Check before acting on it |
+| `(source: inferred)` | An AI's interpretation, not stated anywhere | A guess. Confirm it first |
+| `(source: external research, date)` | From the web or a publication | Check the date |
 
-**When to tag:**
-- Always tag when a specific fact could be wrong and the error would matter
-- Don't tag obvious stable facts (your name, company address, team roles)
-- Don't tag every sentence — tag the claims that a future session might rely on for a decision
+Everything an AI extracts while importing data is `synthesized` until the owner has checked it.
 
-**How to use tags when reading:**
-- `direct` = trust it unless clearly outdated
-- `API pull` = trust it, but check the date — data decays
-- `synthesized` = treat as best-available, but verify if acting on it
-- `inferred` = treat as a hypothesis, not a fact — verify before relying on it
-- `external research` = check the date and whether the market has shifted
+**New file or existing file?** A new person, project or topic gets a new file. New information about something that already has a file goes in that file. A single stray fact never gets its own file: it goes in the file it belongs to, or in the inbox.
 
-### When to Create a New File vs. Update Existing
-- **New file:** A genuinely new entity (new client, new project, new research topic)
-- **Update existing:** New information about an existing entity (deal status change, new contact, revised metrics)
-- **Never:** Create a file for a one-off fact. Put it in the relevant existing file or `_inbox.md`.
+**Changing something:** leave the old wording, mark it `**Replaced YYYY-MM-DD:** <what>, because <why>`, and write the new wording beside it. The history of why something changed is part of the brain.
 
-### When to Archive
-- Move to `_archived/` when: project is completed/abandoned, client relationship is dormant for 6+ months, research is superseded by newer work
-- Never delete. Archived files are still searchable when someone specifically needs historical context.
-- Update the directory's `_INDEX.md` when archiving (move from Active to Archived section).
+**Archiving:** move a file to `_archived/` in its room when the project ends, the relationship goes quiet for six months, or newer work replaces it. Never delete. Update the index.
 
 ---
 
-## Data Freshness
+## Where new information goes
 
-### The Convention
-Every file with factual claims has `Created` and `Last verified` date headers.
+| If it is about... | It goes in... |
+|---|---|
+| A person | `people/{name}.md` |
+| A client or prospect | `customers/{name}.md` |
+| A business you run | `ventures/{name}.md` |
+| Work with a start and an end | `projects/{name}.md` |
+| You: identity, voice, preferences, rules | `preferences/{topic}.md`, or a one-line rule in `AGENTS.md` |
+| Something researched | `research/{topic}.md` |
+| A lesson or pattern from the past | `history/{topic}.md` |
+| A pile of data you might import | `sources/{name}.md` |
+| None of these | Stop and ask. Say what it is and why it fits nowhere, and offer options. Use `_inbox.md` only while waiting for the answer |
 
-### The Rules
-1. **When you modify a file with fresh data:** bump `Last verified` to today's date.
-2. **When starting a session:** if a file you're relying on has `Last verified` older than 60 days AND contains metrics, deal statuses, or market claims, flag it before using it.
-3. **Preferences and style docs don't go stale this way** — identity and voice are stable.
-4. **Git log is the backup:** `git log --format="%ai" -1 -- <file>` gives last modification date, but modification != verification.
+After filing, add or update the line in the room's `_INDEX.md`.
 
 ---
 
-## Filing Rules — Where Does New Information Go?
+## Hooks
 
-When new information arrives, follow this decision tree:
+Registered in `~/.claude/settings.json` (see `SETUP.md`, step 5). They live in `.claude-plugin/hooks/`.
 
-| # | If it's about... | File it in... |
+| File | Runs | What it does |
 |---|---|---|
-| 1 | A specific company or person | `customers/{name}.md` (new file if new entity) |
-| 2 | An active initiative with a start/end | `projects/{name}.md` |
-| 3 | Your identity, style, or preferences | `preferences/{topic}.md` |
-| 4 | A business entity you operate | `ventures/{name}.md` |
-| 5 | Market data, competitors, or external research | `research/{topic}.md` |
-| 6 | Historical synthesis (patterns from past data) | `history/{topic}.md` |
-| 7 | Doesn't fit any room | **STOP and ask immediately.** Do not silently file it. Say what the information is, why it doesn't fit existing rooms, and propose options (new room, refile into existing, or drop it). Stage in `context/_inbox.md` only after deciding. Never create a new directory without explicit approval. |
+| `sync-start.sh` | Session start | Pulls the latest brain |
+| `load-brain.py` | Session start | Sends health problems, the routing table, and the list of room indexes |
+| `ask-over-assume-reminder.json` | Every prompt | Reminds the AI to ask before guessing on anything that would change the answer |
+| `keyword-inject.py` | Every prompt | Points to files whose keywords appear in the prompt |
+| `sync-stop.sh` | After every reply, and before a long conversation is compacted | Commits and pushes changes, leaving out oversized files |
+| `brain_health.py` | Called by `load-brain.py`, or by hand | Checks registration, hook errors, sync, indexes, inbox size and large files |
+| `sync-lock.sh`, `run-python.sh`, `_utils.py` | Helpers | Lock, Python launcher, shared functions |
+| `capture.py` | Off by default | See below |
 
-**After filing:** add the file to the directory's `_INDEX.md`.
+**Every hook exits cleanly on any error,** so a broken hook never blocks a session. The cost is that a broken hook is silent, which is why the health check exists and why its findings go at the top of the startup text.
 
----
-
-## Hook System (Claude Code)
-
-The brain uses Claude Code's hook system for automatic sync and context injection.
-
-All hooks live under `.claude-plugin/hooks/`. They are registered in the `hooks` block of `~/.claude/settings.json`; see `SETUP.md`.
-
-| File | Event | Purpose |
-|---|---|---|
-| `sync-start.sh` | SessionStart | `git pull` the latest brain from GitHub before session begins |
-| `load-brain.py` | SessionStart | Inject core directive (`CLAUDE.md`) + `context/` file index |
-| `keyword-inject.py` | UserPromptSubmit | Match prompt text against `keyword-map.json` and surface file pointers |
-| `keyword-map.json` | (data) | Keyword to context file path lookup |
-| `capture.py` | Stop | Scan last user message for memory triggers; append to `_inbox.md` |
-| `sync-stop.sh` | Stop, PreCompact | If anything changed, commit + pull-rebase + push to GitHub |
-| `_utils.py` | (shared) | Portable brain-root resolution and silent logging |
-
-### Inbox Pattern
-Auto-capture writes ONLY to `context/_inbox.md`, never into the structured tree. The inbox is a staging area. Trigger phrases: `remember`, `save this`, `note that`, `from now on`, `always`, `never`, `stop doing`, `don't`, `fyi`, `important:`, `for the record`, `add to my brain`.
-
-### Failure Behavior
-Every hook exits `0` on any error. A broken hook must never block the session. Errors go to `logs/<hookname>.log` (gitignored).
+**`capture.py` is off by default.** It copies any message containing a phrase like "from now on" or "never" into the inbox. In daily use those words turn up constantly, the inbox fills faster than anyone files it, and an unread inbox becomes a second, worse brain. Saving on purpose works better: say "save that to the brain" and approve what the AI proposes. To turn the hook on anyway, register it under `Stop` in your settings and empty the inbox weekly.
 
 ---
 
-## Portability
+## Other tools
 
-This brain is platform-agnostic by design:
-
-- **CLAUDE.md** contains Claude Code-specific session behavior. Rename to SYSTEM.md or BOOTSTRAP.md for another platform.
-- **ARCHITECTURE.md** (this file) is platform-agnostic. Any LLM can follow the routing table and index system.
-- **All content files** are standard markdown. No tool-specific formatting, no proprietary frontmatter, no database dependencies.
-- **To switch platforms:** copy the folder, rename CLAUDE.md, done.
-
-### To install on a new machine
-1. `git clone https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git ~/personal-brain`
-2. Register the hooks in `~/.claude/settings.json` (see `SETUP.md`)
-3. Ensure `python3`, `git`, and `bash` are on PATH
-4. Start Claude Code. First SessionStart does `git pull`, loads brain, running.
-
-**No hardcoded paths in the scripts.** Hook scripts find the brain relative to their own location. Only `~/.claude/settings.json` holds the path, per machine.
+`AGENTS.md` is written for any tool. `CLAUDE.md` exists only to import it for Claude Code. `TOOLS.md` covers how each kind of tool reads the brain and how changes get back into it.
 
 ---
 
 ## Extending
 
-- **Add a keyword-triggered context pointer:** edit `.claude-plugin/hooks/keyword-map.json`
-- **Add a memory trigger phrase:** edit the `TRIGGERS` regex in `capture.py`
-- **Add a new hook event:** add a script under `.claude-plugin/hooks/`, register it in `bootstrap/claude-settings.json.template` and your `~/.claude/settings.json`, use `_utils.brain_root()` for paths
-- **Add a new routing row:** edit the Context Routing table above
-- **Add a new directory:** create the directory, add `_INDEX.md`, add a row to the Room Descriptions table
-
-Keep hooks **idempotent** and **fast** (< 1 second). A slow Stop hook delays every turn.
+- **A routing row:** edit the table above.
+- **A keyword:** edit `.claude-plugin/hooks/keyword-map.json`.
+- **A room:** create the folder, add `_INDEX.md`, add a line to the Rooms table and a routing row.
+- **A rule:** one line in `AGENTS.md` under "Your own rules", with the date and the reason.
+- **A hook:** add the script, register it in `~/.claude/settings.json`, and keep it fast. A slow hook delays every reply.

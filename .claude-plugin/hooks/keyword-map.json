@@ -1,10 +1,14 @@
 {
-  "_comment": "Keyword → context file map. Keys are lowercase substrings; matching is case-insensitive. When any key appears in the user's prompt, the mapped file is surfaced as a pointer. Edit this file to add your own keyword triggers.",
+  "_comment": "Keyword -> context file map. Keys are lowercase and match anywhere in the prompt, so prefer specific phrases over short common words. Values are paths under context/. Keys that start with an underscore are examples and are ignored.",
   "_example_customer": "customers/acme-corp.md",
   "_example_venture": "ventures/my-company.md",
   "_example_style": "preferences/writing-style.md",
   "writing style": "preferences/writing-style.md",
   "my voice": "preferences/writing-style.md",
   "coding rule": "preferences/coding-rules.md",
-  "error pattern": "preferences/error-patterns.md"
+  "error pattern": "preferences/error-patterns.md",
+  "_example_person": "people/dana-reyes.md",
+  "import my": "sources/_INDEX.md",
+  "ingest": "sources/_INDEX.md",
+  "transcript": "records/_INDEX.md"
 }

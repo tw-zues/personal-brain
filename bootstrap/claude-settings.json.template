@@ -1,54 +1,34 @@
 {
+  "_how_to_use": "Replace every BRAIN_PATH below with the full path to your brain folder, using forward slashes (Windows: C:/Users/you/personal-brain. Mac: /Users/you/personal-brain). If ~/.claude/settings.json already exists, MERGE these keys into it by hand; never overwrite it. Delete the keys that start with an underscore when you are done. Full walkthrough: SETUP.md, step 5.",
+  "autoMemoryDirectory": "BRAIN_PATH/context/memory",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-start.sh\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/run-python.sh\" \"BRAIN_PATH/.claude-plugin/hooks/load-brain.py\""
-          }
+          { "type": "command", "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-start.sh\"", "timeout": 30 },
+          { "type": "command", "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/run-python.sh\" \"BRAIN_PATH/.claude-plugin/hooks/load-brain.py\"", "timeout": 15 }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "cat \"BRAIN_PATH/.claude-plugin/hooks/ask-over-assume-reminder.json\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/run-python.sh\" \"BRAIN_PATH/.claude-plugin/hooks/keyword-inject.py\""
-          }
+          { "type": "command", "command": "cat \"BRAIN_PATH/.claude-plugin/hooks/ask-over-assume-reminder.json\"", "timeout": 5 },
+          { "type": "command", "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/run-python.sh\" \"BRAIN_PATH/.claude-plugin/hooks/keyword-inject.py\"", "timeout": 5 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/run-python.sh\" \"BRAIN_PATH/.claude-plugin/hooks/capture.py\""
-          },
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-stop.sh\""
-          }
+          { "type": "command", "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-stop.sh\"", "timeout": 30, "async": true }
         ]
       }
     ],
     "PreCompact": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-stop.sh\""
-          }
+          { "type": "command", "command": "bash \"BRAIN_PATH/.claude-plugin/hooks/sync-stop.sh\"", "timeout": 30, "async": true }
         ]
       }
     ]

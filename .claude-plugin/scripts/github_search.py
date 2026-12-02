@@ -167,7 +167,7 @@ def main():
 
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
-        print("[github] no GITHUB_TOKEN in env — using unauthenticated mode (60 req/hr)",
+        print("[github] no GITHUB_TOKEN in env - using unauthenticated mode (60 req/hr)",
               file=sys.stderr)
         if args.deep > 5:
             print(f"[github] capping --deep from {args.deep} to 5 (unauth rate limit)",

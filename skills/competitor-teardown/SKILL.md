@@ -15,7 +15,7 @@ allowed-tools:
 
 # Competitor Teardown
 
-Analyze competitor websites to extract positioning, case study quality, sales motion, and differentiators. Output is markdown files — no PDFs, no battle cards.
+Analyze competitor websites to extract positioning, case study quality, sales motion, and differentiators. Output is markdown files - no PDFs, no battle cards.
 
 ## When to trigger
 
@@ -25,14 +25,14 @@ Analyze competitor websites to extract positioning, case study quality, sales mo
 
 ## Companion files (load when running an analysis)
 
-- `dimensions.md` — full scoring rubric for all 8 dimensions, with the deep Sales Motion treatment. **Read this before starting any analysis.**
-- `output-template.md` — per-competitor and synthesis markdown skeletons. **Read this before writing any output file.**
+- `dimensions.md` - full scoring rubric for all 8 dimensions, with the deep Sales Motion treatment. **Read this before starting any analysis.**
+- `output-template.md` - per-competitor and synthesis markdown skeletons. **Read this before writing any output file.**
 
 ## Methodology (per competitor)
 
 For each competitor URL, run four passes:
 
-1. **Crawl pass** — `WebFetch` pages in this order:
+1. **Crawl pass** - `WebFetch` pages in this order:
    - Homepage
    - Services / Offerings / What we do
    - Case studies / Work / Portfolio (index + 2-3 individual case studies)
@@ -41,14 +41,14 @@ For each competitor URL, run four passes:
    - About / Team
    - Footer (industries, certifications, locations)
 
-2. **Extract pass** — pull structured data into the 9-dimension schema in `dimensions.md`. **Sales Motion (#5) gets a 6-sub-dimension deep dive.**
+2. **Extract pass** - pull structured data into the 9-dimension schema in `dimensions.md`. **Sales Motion (#5) gets a 6-sub-dimension deep dive.**
 
-3. **Score pass** — assign 0-3 per dimension/sub-dimension with **evidence quotes** and confidence tags:
-   - `[Confirmed]` — directly stated on their site
-   - `[Estimated]` — strong inference from copy/structure
-   - `[Inferred]` — best guess from indirect signal
+3. **Score pass** - assign 0-3 per dimension/sub-dimension with **evidence quotes** and confidence tags:
+   - `[Confirmed]` - directly stated on their site
+   - `[Estimated]` - strong inference from copy/structure
+   - `[Inferred]` - best guess from indirect signal
 
-4. **Synthesize pass** — write the per-competitor file using the template in `output-template.md`.
+4. **Synthesize pass** - write the per-competitor file using the template in `output-template.md`.
 
 ### When a site is unreachable
 

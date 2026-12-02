@@ -1,3 +1,9 @@
+# Raw data never syncs. Keep exports outside the brain; this folder is scratch space only.
+/raw/
+
+# Hook logs (diagnostics, not memory)
+logs/
+
 # OS
 .DS_Store
 Thumbs.db
@@ -13,8 +19,5 @@ venv/
 *.log
 *.bak
 
-# Hook logs (runtime diagnostics, not memory)
-logs/
-
-# Local overrides (if someone wants machine-specific config)
+# Local overrides
 .local/

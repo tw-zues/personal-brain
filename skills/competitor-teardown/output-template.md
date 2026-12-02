@@ -11,7 +11,7 @@ Two skeletons: per-competitor analysis and cross-competitor synthesis.
 
 - **URL:** https://...
 - **Analyzed:** YYYY-MM-DD
-- **Tier:** [Direct / Aspirational / Niche specialist / Local] — [one-line rationale]
+- **Tier:** [Direct / Aspirational / Niche specialist / Local] - [one-line rationale]
 - **One-line read:** [single sentence describing what they are]
 
 ## Quick read (5 bullets)
@@ -48,10 +48,10 @@ Two skeletons: per-competitor analysis and cross-competitor synthesis.
 ## Cross-competitor synthesis template
 
 ~~~markdown
-# Competitor Synthesis — YYYY-MM-DD
+# Competitor Synthesis - YYYY-MM-DD
 
 - **Sites analyzed:** N
-- **Competitor list:** [Name — tier — archetype]
+- **Competitor list:** [Name - tier - archetype]
 
 ## Scoreboard
 [table of all competitors x dimensions]

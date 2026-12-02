@@ -1,17 +1,17 @@
 ---
 description: "Weekly retrospective. Reviews what happened this week across active projects and campaigns. Proposes brain updates so learnings don't drift."
-argument-hint: "<optional: specific focus area> — leave blank for full retro"
+argument-hint: "<optional: specific focus area> - leave blank for full retro"
 allowed-tools: Bash, Read, Write, Glob, Grep
 ---
 
-# /week-retro — Weekly Retrospective
+# /week-retro - Weekly Retrospective
 
 A structured review of the week. Prevents context drift and ensures the brain stays current.
 
 ## Context to Load First
 
-1. `context/projects/_INDEX.md` — what's active
-2. `context/history/_INDEX.md` — recent additions
+1. `context/projects/_INDEX.md` - what's active
+2. `context/history/_INDEX.md` - recent additions
 3. Git log for the last 7 days: `git log --since="7 days ago" --oneline` in the brain repo
 
 ## The Retro Structure
@@ -65,7 +65,7 @@ STUCK:
 - [things needing decision]
 
 FOLLOW-UPS OWED:
-- [name — last touch — suggested next step]
+- [name - last touch - suggested next step]
 
 BRAIN UPDATES TO MAKE:
 - [file to update]: [what to change]

@@ -9,7 +9,6 @@ allowed-tools: Bash, Read
 
 | Command | Description |
 |---------|-------------|
-| `/search <query>` | Search across all context files |
 | `/customer` | Manage customer/client profiles |
 | `/venture` | Manage business venture context |
 | `/context <query>` | Search all context at once |
@@ -31,6 +30,7 @@ allowed-tools: Bash, Read
 
 2. **Routing**: The brain uses a routing table + indexes to find the right files fast
    - Read ARCHITECTURE.md for the full routing table
+   - Read INGEST.md before importing any data
 
 3. **Proactive Learning**: AI will suggest new patterns to save
    - If you keep explaining the same thing, it will notice

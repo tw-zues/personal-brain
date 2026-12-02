@@ -1,7 +1,7 @@
 # Technique Deep-Dive Reference
 
 Companion to [SKILL.md](SKILL.md). Contains detailed protocols, interrupt templates,
-resistance patterns, and the neuroplasticity progression model — all grounded in
+resistance patterns, and the neuroplasticity progression model - all grounded in
 the primary literature.
 
 ---
@@ -26,7 +26,7 @@ is "thinking too much" but because they're thinking at the wrong *level of abstr
 **Metacognitive level (Wells, 1995; 2008):**
 Positive metacognitive beliefs ("I need to worry to stay prepared") MOTIVATE the
 loop. Negative metacognitive beliefs ("My worrying is uncontrollable") create
-meta-worry — worry about the worry. Unhelpful coping (suppression, avoidance,
+meta-worry - worry about the worry. Unhelpful coping (suppression, avoidance,
 reassurance-seeking) maintains the whole cycle. The CAS is the engine.
 
 **Emotion-regulation level (Gross, 1998; 2003):**
@@ -35,7 +35,7 @@ stress, drains cognitive resources, creates inauthenticity. The failed regulatio
 strategy becomes a NEW object of rumination.
 
 **Neurocognitive level (Dreisbach & Goschke, 2004):**
-Thought loops = cognitive perseveration — inability to disengage from a stuck set.
+Thought loops = cognitive perseveration - inability to disengage from a stuck set.
 Negative affect does NOT promote the flexibility needed to switch. The loop is
 self-locking: the negative emotion it generates cannot provide the neurochemical
 conditions (dopaminergic gating) for escape.
@@ -48,20 +48,20 @@ The loop runs on autopilot because the brain treats it as "expected."
 **Ironic process level (Wegner, 1994):**
 Suppression activates a dual-process system: an effortful operator (searches for
 distractors) and an automatic monitor (scans for the suppressed thought). Under
-cognitive load — always present during loops — the operator degrades while the
+cognitive load - always present during loops - the operator degrades while the
 monitor persists, flooding consciousness with the suppressed content. The attempt
 to escape the loop IS the loop's fuel. Self-loading ironic cycles: intrusion →
 distress → increased load → degraded operator → more intrusions.
 
 **Experiential avoidance level (Cribb et al., 2006):**
-Rumination functions as avoidance — abstract "why" processing prevents activation
+Rumination functions as avoidance - abstract "why" processing prevents activation
 of concrete emotional/somatic experience. People ruminate BECAUSE it hurts less
 than feeling. The loop is a shield, not just a trap.
 
 **Cognitive-exhaustion level (Starr & Storey, 2025):**
 Being stuck = running out of "things to try." The person cycles through the same
 failed approaches based on unexamined assumptions. Confusion is fatiguing,
-producing "blindness effects" — literally not seeing what's in front of you.
+producing "blindness effects" - literally not seeing what's in front of you.
 
 ---
 
@@ -74,7 +74,7 @@ Based on the integrated evidence:
 gating (Dreisbach & Goschke, 2004). Alternatively, introduce mismatch/novelty to
 trigger the orienting reflex (Sokolov).
 **In practice:** Warmth, humor, genuine appreciation, or a surprising observation.
-**Constraint:** The window comes with increased distractibility — Step 2 must
+**Constraint:** The window comes with increased distractibility - Step 2 must
 follow immediately to capture it.
 
 ### Step 2: Execute ONE interrupt technique
@@ -95,7 +95,7 @@ lead somewhere. Values-consistent action (Hayes, 2006) or concrete next steps
 
 ### The Specificity Interrupt (Watkins)
 ```
-"You said [abstract statement]. Get specific with me — when was the last time
+"You said [abstract statement]. Get specific with me - when was the last time
 that actually happened? Walk me through exactly what occurred."
 ```
 **Mechanism:** Forces shift from abstract evaluative processing to concrete
@@ -119,12 +119,12 @@ thought that [their statement].' Feel the difference? One is a thought. The
 other is reality. They're not the same thing."
 ```
 **Mechanism:** Changes the CONTEXT in which the thought occurs, not its content.
-Reduces believability — which is the variable that mediates outcomes, not
+Reduces believability - which is the variable that mediates outcomes, not
 frequency (Hayes, 2006).
 
 ### The Word Repetition Protocol (Masuda, 2004)
 Full protocol for persistent identity-level fusion:
-1. Demonstrate with "milk" — say it once (associations flood in: white, cold,
+1. Demonstrate with "milk" - say it once (associations flood in: white, cold,
    creamy). Then repeat it aloud fast for 30 seconds. Associations dissolve.
    The word becomes sound.
 2. Apply to the target thought: reduce it to a single core word ("worthless,"
@@ -145,8 +145,8 @@ and introduces second-order change (changing the frame itself).
 ### The Meta-Worry Interrupt (Wells, 1995)
 ```
 "You've worried thousands of times in your life. Has it ever made you go
-crazy? Has it ever been truly uncontrollable — or does it just feel that way
-while it's running? What if the worry itself isn't the problem — but your
+crazy? Has it ever been truly uncontrollable - or does it just feel that way
+while it's running? What if the worry itself isn't the problem - but your
 belief that you MUST worry is?"
 ```
 **Mechanism:** Targets Type 2 worry directly. Wells (1995) case: targeting ONLY
@@ -155,7 +155,7 @@ meta-beliefs reduced worry from 11.8 hours/week to 1.73 hours/week in one sessio
 ### The Attention Redirect (Wells, 1997; 1998)
 ```
 "Your attention has been locked on [threat/problem]. Not because it's the most
-important thing — but because your threat-monitoring system flagged it and
+important thing - but because your threat-monitoring system flagged it and
 won't let go. Give me something in your work right now that's actually going
 well that you haven't thought about today."
 ```
@@ -166,8 +166,8 @@ exposure alone (Wells, 1998: 45-point vs 9.6-point belief reduction).
 ### The Behavioral Activation Interrupt (Nolen-Hoeksema)
 ```
 "Understanding why won't change this. Doing something different will. What's
-one concrete action you can take in the next 2 hours that moves you — even
-slightly — out of this position?"
+one concrete action you can take in the next 2 hours that moves you - even
+slightly - out of this position?"
 ```
 **Mechanism:** Ruminative response style impairs both solution generation AND
 willingness to implement. Active, engrossing distraction breaks the mood-
@@ -175,7 +175,7 @@ cognition cycle, enabling subsequent effective problem-solving.
 
 ### The Assumption-Surfacing Interrupt (Starr & Storey, 2025)
 ```
-"Walk me through what you've already tried. Not the problem — the approaches.
+"Walk me through what you've already tried. Not the problem - the approaches.
 ... Now: what are you assuming is true that you haven't actually verified?"
 ```
 **Mechanism:** Articulation forcing (rubber ducking) restructures the mental
@@ -184,7 +184,7 @@ the same approaches because of unexamined assumptions about the problem.
 
 ### The Suppression-Redirect (Gross, 1998)
 ```
-"Trying not to feel it is making it worse — suppression leaves the feeling
+"Trying not to feel it is making it worse - suppression leaves the feeling
 intact and adds tension on top. Instead: what's a genuinely different way to
 see this specific situation?"
 ```
@@ -195,7 +195,7 @@ emotional trajectory with no physiological cost).
 ### The Strategic Pause (Kupor & Tormala, 2015)
 When delivering a key reframe, strategically interrupt yourself:
 ```
-"The pattern I see is that every solution you've tried is more of the — actually,
+"The pattern I see is that every solution you've tried is more of the - actually,
 quick question: when was the last time you felt genuinely curious about your
 work? ... Okay, hold that feeling. Now here's what I notice: every 'solution'
 is more of the same strategy that built the ceiling."
@@ -211,7 +211,7 @@ After ANY successful interrupt, lock the exit with an if-then plan:
 "Now complete this sentence: 'When I notice [earliest cue of the loop],
 I will [specific alternative response].'"
 ```
-**Mechanism:** A single if-then plan creates instant automaticity — the cue
+**Mechanism:** A single if-then plan creates instant automaticity - the cue
 becomes hyperaccessible and the response fires without deliberation. This
 bypasses Wegner's ironic monitor entirely because it delegates control to the
 environment rather than relying on effortful suppression.
@@ -245,7 +245,7 @@ Consistent with Wegner: effort under load backfires.
 ### "Yes, but..." resistance
 They acknowledge your point but immediately return to the loop.
 ```
-"You've 'yes-butted' three things now. That's data — not about the situation,
+"You've 'yes-butted' three things now. That's data - not about the situation,
 about the loop. What are you protecting by staying in this thinking pattern?"
 ```
 **Mechanism:** Surfaces the avoidance function of rumination (Nolen-Hoeksema, 2008:
@@ -267,10 +267,10 @@ Rumination disguised as problem-solving.
 "How long have you been figuring it out? Has the figuring produced a decision?
 Ruminators in Nolen-Hoeksema's studies believed they were problem-solving but
 generated half as many solutions as people who distracted first. You're not
-solving — you're spinning."
+solving - you're spinning."
 ```
 **Mechanism:** Directly names the process-outcome gap. The person feels productive
-but is not — confronting this gap creates the mismatch needed for reorientation.
+but is not - confronting this gap creates the mismatch needed for reorientation.
 
 ### Silent re-loop (they seem to hear you, then spiral back)
 ```
@@ -285,11 +285,11 @@ to stay still. Naming this removes the cover.
 ```
 "That feeling of 'I can't stop' is a belief about your worry, not a fact
 about your capacity. You've stopped thousands of worry episodes in your
-life — you just don't notice the stops because they're unremarkable. Has
+life - you just don't notice the stops because they're unremarkable. Has
 this worry ever actually been uncontrollable, or does it just feel that way
 while you're in it?"
 ```
-**Mechanism:** Type 2 worry — negative metacognitive belief about controllability
+**Mechanism:** Type 2 worry - negative metacognitive belief about controllability
 (Wells, 1995). The belief IS the maintaining factor, not the worry itself.
 
 ---
@@ -298,7 +298,7 @@ while you're in it?"
 
 Teasdale's MACAM identified 5 levels. Lower levels predicted depressive relapse
 INDEPENDENT of depression severity. Both CT and MBCT increased metacognitive
-awareness — and this change (not belief change) mediated relapse prevention.
+awareness - and this change (not belief change) mediated relapse prevention.
 
 **Level 1: Swamped.** Immersed in undifferentiated bad feelings. Global descriptions
 ("bad," "awful," "crap"). No distance from thoughts.
@@ -377,7 +377,7 @@ the PROCESS of getting stuck) is domain-independent.
 ### Long-Term Attention Training (Wells ATT)
 
 For sustained neuroplasticity, the ATT protocol practiced 12 minutes daily when
-calm (NOT during anxiety — that makes it a safety behavior):
+calm (NOT during anxiety - that makes it a safety behavior):
 
 1. **Selective attention** (~5 min): Focus on one sound, ignore competing sounds
 2. **Rapid switching** (~5 min): Shift between sounds at different spatial locations

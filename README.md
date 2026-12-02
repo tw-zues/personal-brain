@@ -1,121 +1,76 @@
 # Personal Brain
 
-A memory for Claude Code that you own: plain markdown files in your own private git repo, loaded automatically at the start of every session.
+A memory for your AI tools that you own: markdown files in your own private git repo, read by whichever AI you happen to be using.
 
 This is a public template of the system I use for my own AI work.
 
 ## The problem
 
-A new AI session doesn't know your clients, your rules, or what you've already tried, so you either explain it all again or it guesses.
+A new AI session doesn't know your clients, your rules, your history, or what you already tried. So you explain it again, or it guesses. Each tool that does remember keeps that memory to itself, where you can't read it, move it, or give it to the next tool.
 
-## What it does
+## What this is
 
-- **Loads your context at startup:** your rules, plus a routing table that tells the AI which file to read for which task.
-- **Finds the right file:** keywords in your prompt point to the matching file.
-- **Captures what you tell it to remember:** phrases like "from now on" send your message to an inbox for you to review, so your curated files stay clean.
-- **Syncs between computers:** it pulls at session start, then commits and pushes at session end.
-- **Includes three skills:** competitor teardown, project estimation, and loop-break.
+- **One folder of text files** that holds who you are, the people and projects in your life, what you have learned, and the rules you want an AI to follow.
+- **A one-page core (`AGENTS.md`)** that any AI tool reads first.
+- **A routing table and an index in every folder,** so an AI opens the three files a task needs instead of guessing from three thousand.
+- **A method for importing what you already have** (notes, email, chat history, recordings) without burying the useful parts.
+- **Hooks for Claude Code** that load the brain at the start of a session, point to relevant files as you type, sync between computers, and report when something is broken.
 
 ## Why it's built this way
 
-The files are the source of truth, so you can read, edit, and move them, and any AI tool that can read files can use them. The hooks make no AI calls, so they stay fast and free.
+- **You own it.** The files are the source of truth. You can read them, edit them, move them, and delete them.
+- **It outlasts any tool.** Models and products change every few months. A folder of text does not care which one you use next.
+- **Retrieval is the hard part.** Storing text is easy. Everything here is aimed at getting the right few files in front of the AI.
+- **The hooks make no AI calls,** so they are fast and cost nothing.
 
-## Quick start
+## Start here
 
-**Keep your copy private. Do not fork this repo.** Forks of a public repo are public, and the sync hook pushes everything in the folder.
+| You want to | Read |
+|---|---|
+| Set it up on a computer | `SETUP.md` |
+| Bring your existing data in, and keep it current | `INGEST.md` |
+| Connect an AI tool other than Claude Code | `TOOLS.md` |
+| Understand the layout, the indexes, and how files are written | `ARCHITECTURE.md` |
+| See the rules every AI session follows | `AGENTS.md` |
 
-1. Create an empty private repo on GitHub, then run:
+**Keep your copy private. Do not fork this repo.** Forks of a public repo are public, and the sync hook pushes everything in the folder. `SETUP.md`, step 2, shows the safe way to make your own copy.
 
-   ```bash
-   git clone https://github.com/tw-zues/personal-brain.git ~/personal-brain
-   cd ~/personal-brain
-   git remote set-url origin https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git
-   git push -u origin main
-   ```
+## How it works, in one minute
 
-2. Fill in `context/preferences/profile.md` and `writing-style.md`.
-3. Follow `SETUP.md` to register the hooks. Merge the settings into your existing `~/.claude/settings.json` rather than overwriting it.
+```
+1. Core      AGENTS.md                loads in full at the start of every session
+2. Map       the routing table         "a question about a person -> people/"
+3. Index     people/_INDEX.md          one line per file in that room
+4. File      people/dana-reyes.md      opened only because the index said so
+```
 
-## How To Use It (For Any AI Session)
+The AI goes down that list only as far as the task needs. That is the whole design: a small top that is always loaded, and a large bottom that is read on demand.
 
-**On every session, in this order:**
+New information goes the other way. You tell the AI to save something, it proposes where it belongs, you say yes, and it writes the file and the index line. Raw data never goes in: exports and recordings stay in a folder outside the brain, and the brain holds what was learned from them.
 
-1. Read `CLAUDE.md`: session behavior directive
-2. Read `ARCHITECTURE.md`: system design + routing table (which files to read for which task)
-3. Match the current task to the routing table
-4. Read the relevant `_INDEX.md` files
-5. Read only the specific files the task needs
-
-**Critical:** read the actual markdown files. Do not use built-in memory tools, scratchpad summaries, or AI-managed memory features to reconstruct what's already in the files. The files are the source of truth.
-
-## Directory Structure
+## What's in the box
 
 ```
 personal-brain/
-├── CLAUDE.md              <- Session behavior. Read first.
-├── ARCHITECTURE.md        <- Routing table + system design. Read second.
-├── README.md              <- This file.
-├── SETUP.md               <- New-machine setup walkthrough.
-├── bootstrap/             <- Templates for per-machine config (settings.json).
-├── .claude-plugin/        <- Hooks, slash command files, scripts.
-├── context/
-│   ├── _inbox.md          <- Unsorted captures. Review and file periodically.
-│   ├── customers/         <- One file per client/prospect.
-│   ├── history/           <- Synthesized patterns from your past.
-│   ├── preferences/       <- Identity, voice, rules.
-│   ├── projects/          <- Active campaigns, analyses, experiments.
-│   ├── research/          <- Market data, competitive intel.
-│   └── ventures/          <- Business entity profiles.
-├── skills/                <- Portable Claude Code skill definitions.
-└── logs/                  <- Hook logs (gitignored).
+├── AGENTS.md          The core. Any AI tool reads this first.
+├── ARCHITECTURE.md    Layout, routing table, indexes, file conventions.
+├── INGEST.md          Importing data and keeping it current.
+├── TOOLS.md           Connecting each kind of AI tool.
+├── SETUP.md           Setting up a computer.
+├── context/           The brain itself, in rooms, each with an _INDEX.md.
+├── tools/             Scripts for importing: take stock of a folder, split big files.
+├── .claude-plugin/    Hooks and command files for Claude Code.
+├── bootstrap/         Settings template and a paste-in core for chat tools.
+└── skills/            Three reusable skills.
 ```
 
-Every `context/` subdirectory has an `_INDEX.md` file describing its contents. Read the index before opening files in that directory.
+## What it does not do
 
-## How Sync Works
-
-1. **Session start:** `git pull` to get the latest brain from any other machine
-2. **Session end:** `git commit && push` to save new context
-
-Once the hooks are registered, they handle sync automatically (`sync-start.sh` and `sync-stop.sh`).
-
-If running manually: just `git pull` before working and `git push` when done.
-
-## What To Do With New Information
-
-When the AI learns something worth saving:
-
-| Type | File it in |
-|------|------------|
-| Specific company or person | `context/customers/{name}.md` |
-| Active initiative | `context/projects/{name}.md` |
-| Your identity, style, or rules | `context/preferences/{topic}.md` |
-| Business entity | `context/ventures/{name}.md` |
-| Market data / competitors | `context/research/{topic}.md` |
-| Pattern from your past | `context/history/{topic}.md` |
-| Doesn't fit any room | Stage in `context/_inbox.md`, ask where it belongs |
-
-After filing, update the directory's `_INDEX.md`.
-
-## Anti-Patterns (Things AI Should NOT Do)
-
-- Do not use built-in memory palace, scratchpad, or AI-managed memory tools to "remember" things that should be in the brain. Write them to the brain instead.
-- Do not construct summaries of the brain in conversation context. Read the actual files when you need them.
-- Do not ignore the routing table and scan all files. Use the routing table to load only what the task needs.
-- Do not create a new top-level directory without asking first.
-- Do not skip reading `CLAUDE.md` and `ARCHITECTURE.md` at session start.
-
-## Customizing
-
-This is a template. Make it yours:
-
-1. **Fill in your profile**: `context/preferences/profile.md`
-2. **Add your writing style**: `context/preferences/writing-style.md`
-3. **Add your first customer**: copy `context/customers/_TEMPLATE.md`
-4. **Add your first venture**: copy `context/ventures/_TEMPLATE.md`
-5. **Customize the routing table**: edit `ARCHITECTURE.md` to match your work
-6. **Add keyword triggers**: edit `.claude-plugin/hooks/keyword-map.json`
-7. **Adapt the slash command files**: create new `.md` files in `.claude-plugin/commands/`
+- **It is not a search engine or a database.** At tens of thousands of files you would want one alongside it.
+- **It does not sort your data for you.** Importing is work you do with an AI, a source at a time, approving what goes in. `INGEST.md` makes that work orderly; it does not make it disappear.
+- **Only Claude Code gets the automatic parts.** Other tools read the same files and follow the same core, and you sync by hand (`TOOLS.md`).
+- **Sync is simple on purpose.** When two computers change the same lines, the sync stops on that computer and the health check tells you at the next session. Nothing merges two versions for you.
+- **It is built for one person.** A team needs access levels, an owner for the rules, and a place for secrets. That is a different design.
 
 ## License
 

@@ -1,10 +1,10 @@
 #!/bin/bash
 # Portable Python launcher.
 #
-# Picks whichever Python is actually executable on this machine. We can't
-# just check PATH — Windows exposes a "python3" App Execution Alias that's
-# a stub (it errors with "Python was not found"). So we probe with
-# `--version` and only accept interpreters that actually respond.
+# Picks whichever Python actually runs on this computer. Checking PATH is not
+# enough: Windows ships a "python3" stub that only prints "Python was not
+# found". So each candidate is asked for its version, and only one that
+# answers is used.
 #
 # Usage: bash run-python.sh <script.py> [args...]
 
@@ -14,11 +14,16 @@ try() {
     return 0
 }
 
+# Print text as UTF-8. Without this, Windows uses an older encoding that
+# cannot print some characters, and a hook that prints one crashes silently.
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+
 for candidate in python python3 py; do
     if try "$candidate"; then
         exec "$candidate" "$@"
     fi
 done
 
-echo "[personal-brain] no working Python interpreter found on PATH" >&2
+echo "[personal-brain] no working Python found on PATH" >&2
 exit 0

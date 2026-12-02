@@ -58,10 +58,10 @@ Rush quote = low_quote * 1.25
 
 ## Disqualify Soft Flags
 Check for these and flag if detected:
-1. **Hourly Budget Too Low** — client states hourly rate under your minimum
-2. **Tech Stack Mismatch** — project needs tech outside your core stack
-3. **Out of Domain** — hardware, embedded, or areas you don't serve
-4. **Hard Certification** — requires certifications you don't have
+1. **Hourly Budget Too Low** - client states hourly rate under your minimum
+2. **Tech Stack Mismatch** - project needs tech outside your core stack
+3. **Out of Domain** - hardware, embedded, or areas you don't serve
+4. **Hard Certification** - requires certifications you don't have
 
 ## Output Format
 
@@ -99,10 +99,10 @@ Check for these and flag if detected:
 - Meets Minimum: Yes/No
 
 #### Risk Flags
-1. [SEVERITY] Risk title — description. Mitigation: ...
+1. [SEVERITY] Risk title - description. Mitigation: ...
 
 #### Questions for Client (ask before finalizing price)
-1. Question — why it matters
+1. Question - why it matters
 
 #### Bid Recommendation
 **[GO / CAUTION / NO-GO]**: reasoning

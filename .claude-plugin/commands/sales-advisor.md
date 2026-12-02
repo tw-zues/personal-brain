@@ -1,10 +1,10 @@
 ---
-description: "Sales strategy coach — loads outreach history, campaign performance, and learnings. For outbound decisions, pitch drafting, campaign pivots."
-argument-hint: "<question or problem> — e.g., 'should I kill this campaign?' or 'help me think through pricing'"
+description: "Sales strategy coach - loads outreach history, campaign performance, and learnings. For outbound decisions, pitch drafting, campaign pivots."
+argument-hint: "<question or problem> - e.g., 'should I kill this campaign?' or 'help me think through pricing'"
 allowed-tools: Bash, Read, Write, Glob, Grep
 ---
 
-# /sales-advisor — Sales Strategy Coach
+# /sales-advisor - Sales Strategy Coach
 
 Act as a sales advisor. Pull real data from the brain before opining.
 

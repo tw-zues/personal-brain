@@ -54,7 +54,7 @@ def main() -> None:
         context = (
             "=== BRAIN POINTERS (keyword-matched from your prompt) ===\n"
             "The following context files may be relevant. Read any that apply "
-            "before acting — do not assume their contents.\n\n"
+            "before acting - do not assume their contents.\n\n"
             + "\n".join(hits)
         )
 

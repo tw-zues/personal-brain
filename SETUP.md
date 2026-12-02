@@ -1,52 +1,49 @@
-# Setup On A New Machine
+# Setting up a computer
 
-Goal: 100% identical brain experience on every machine you use Claude Code from.
+This gets one computer from nothing to a working brain in Claude Code. Do the steps in order. Each one ends with a check.
 
-This file is the authoritative bootstrap. If you only want to understand what the brain is, read `README.md` first.
+Written and run on Windows with Git Bash. The same steps apply on macOS and Linux with the path changes noted at the bottom. **The macOS path has not been tested by the author,** so if a step fails there, the log files named in Troubleshooting will say why.
 
----
-
-## What You're Reproducing
-
-The full experience on a working machine consists of these layers:
-
-| Layer | What it does | Where it lives | How it gets to a new machine |
-|---|---|---|---|
-| **Brain repo** | All persistent context (markdown files) | `~/personal-brain/` | `git clone` |
-| **Hook registration** | Tells Claude Code to run the brain hooks | `~/.claude/settings.json` (per-machine) | Filled in from `bootstrap/claude-settings.json.template` |
-| **Hooks** | SessionStart sync + context inject, UserPromptSubmit reminders, Stop capture + push | `.claude-plugin/hooks/` | Travels with the brain repo |
-| **Slash command files** | `/customer`, `/venture`, etc. (reference only, not installed by this setup) | `.claude-plugin/commands/` | Travels with the brain repo |
-| **Skills** (e.g. loop-break) | Portable Claude Code skills | `skills/<skill>/` | Travels with the brain, copy to `.claude/skills/` to activate |
-| **Runtime requirements** | python3, git, bash on PATH | System | Install per machine |
-
-What does NOT travel automatically:
-- `~/.claude/settings.json` itself (per-machine config)
-- Project-specific `.claude/projects/<name>/memory/` directories (per-machine, per-project Claude Code memory)
-- Python interpreter and git binary (per-machine system)
+You can also hand this file to your AI: "Read SETUP.md in my brain folder and walk me through it one step at a time. Ask before you change any file outside the brain folder."
 
 ---
 
-## Step-By-Step Setup
+## What you are setting up
 
-### Step 1: Verify prerequisites
+| Piece | What it does | Where it lives |
+|---|---|---|
+| The brain | Your context, as markdown files | A folder in your home folder, in your own private git repo |
+| The import line | Loads the core (`AGENTS.md`) in every Claude Code session, in any folder | `~/.claude/CLAUDE.md` |
+| The hooks | Pull at session start, point to relevant files on each prompt, push after each reply | Scripts in the brain, registered in `~/.claude/settings.json` |
+| Memory | Claude Code's own memory notes, saved into the brain so they sync | `context/memory/` |
 
-You need these installed and on PATH:
+Other AI tools are covered in `TOOLS.md`.
+
+---
+
+## Step 1: Tools
+
+You need git, bash and Python 3.8 or newer.
+
+- **Windows:** install Git for Windows (it includes Git Bash) and Python from python.org or with `winget install Git.Git Python.Python.3.12`. Download only from the publisher.
+- **macOS:** git and bash are already there once the command line tools are installed (`xcode-select --install`). Install Python 3 if `python3 --version` fails.
+
+**Check** (in Git Bash on Windows, Terminal on a Mac):
 
 ```bash
-git --version       # Any modern version
-python3 --version   # 3.8+
-bash --version      # Any
+git --version
+python --version || python3 --version
+bash --version
 ```
 
-On Windows, Git Bash provides bash. On macOS/Linux, bash is built in.
+Each prints a version. On Windows, if `python` opens the Microsoft Store, turn off the `python.exe` and `python3.exe` entries under Settings > Apps > Advanced app settings > App execution aliases.
 
----
+## Step 2: Your private repo
 
-### Step 2: Copy the brain into your own private repo
+**Do not fork this template.** A fork of a public repository is public, and the sync hook pushes everything in the folder.
 
-**Do not fork this repo.** Forks of a public repo are public, and the sync hook runs `git add -A` and pushes everything in the folder, so your client notes would go public.
-
-Create an empty private repo on GitHub, then:
+1. On your git host, create a new **private**, empty repository (no README). Call it whatever you like.
+2. Then:
 
 ```bash
 git clone https://github.com/tw-zues/personal-brain.git ~/personal-brain
@@ -55,191 +52,111 @@ git remote set-url origin https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git
 git push -u origin main
 ```
 
-On your other computers, clone your private repo instead.
+**Check:** open the repository page on your git host. It shows the files and a "Private" label. `git remote -v` shows your repository, not the template.
 
-Verify the clone:
+## Step 3: Make it yours
 
-```bash
-ls
-# Expect: ARCHITECTURE.md  CLAUDE.md  LICENSE  README.md  SETUP.md  bootstrap  context  skills
+1. `AGENTS.md`: fill in the **Who** line near the top.
+2. `context/preferences/profile.md`: who you are, what you do, how you like to work. This is the most valuable file in the brain. Talking it through works well: "Interview me to fill in my profile. One question at a time."
+3. `context/preferences/writing-style.md`: how you write, with two or three real samples.
+4. Delete rooms you will not use (for example `customers/`), along with their rows in the routing table in `ARCHITECTURE.md`.
+
+**Check:** `profile.md` no longer contains comment placeholders.
+
+## Step 4: The import line
+
+Create `~/.claude/CLAUDE.md` if it does not exist, and add this on a line by itself:
+
+```
+@~/personal-brain/AGENTS.md
 ```
 
-If the clone fails on auth, configure your git credentials for GitHub first.
+If the file already has content, keep it and add the line. If you cloned somewhere else, change the path.
 
----
+**Check:** start a new Claude Code session in any folder and ask "What are your ask-first rules?" It lists the six from `AGENTS.md`.
 
-### Step 3: Register the hooks with Claude Code
+## Step 5: Register the hooks
 
-This is the critical step. Without it, none of the brain's hooks fire.
+Hooks are registered in `~/.claude/settings.json`. The template for the entries is `bootstrap/claude-settings.json.template`.
 
-Fill in the template with your brain's location:
+1. Find your brain's full path. In the brain folder run `pwd -W 2>/dev/null || pwd`. You get something like `C:/Users/you/personal-brain` or `/Users/you/personal-brain`.
+2. Open the template. Replace every `BRAIN_PATH` with that path. Use forward slashes on Windows too.
+3. **If `~/.claude/settings.json` does not exist,** save the edited template there and delete the `_how_to_use` line.
+   **If it exists, merge by hand:** copy the `autoMemoryDirectory` line and the four blocks inside `"hooks"` into your file. If your file already has a `hooks` section, add these entries to the matching event lists. Never overwrite a settings file that already has content.
+4. Restart Claude Code.
 
-```bash
-sed "s#BRAIN_PATH#$HOME/personal-brain#g" ~/personal-brain/bootstrap/claude-settings.json.template > ~/brain-settings.json
-```
+The simplest way to do the merge: "Read bootstrap/claude-settings.json.template and my ~/.claude/settings.json. Show me the merged result with BRAIN_PATH filled in, and write it only after I say yes. Make a backup copy of my settings file first."
 
-- **If `~/.claude/settings.json` does not exist:** move `~/brain-settings.json` there.
-- **If it already exists:** copy the `hooks` block from `~/brain-settings.json` into it by hand, keeping your other settings and any hooks you already have, then delete `~/brain-settings.json`. Do not overwrite the file.
+**Check:**
 
-Restart Claude Code so the hooks load.
+- A new session shows "Brain loaded" at the start.
+- Your first prompt carries a system note that begins `LOAD-BEARING INFERENCE CHECK`.
+- `python .claude-plugin/hooks/brain_health.py` (run from the brain folder) prints OK for the registration lines.
 
----
+**What the sync hook does, so nothing surprises you:** after every reply it commits everything in the brain folder that `.gitignore` does not exclude, and pushes it to your private repository. Files over 50 MB are left out and reported by the health check. It runs in the background, so a reply never waits for it.
 
-### Step 4: Fill in your profile
+## Step 6: Command files (optional)
 
-Before the brain can be useful, it needs to know who you are:
-
-1. Edit `context/preferences/profile.md`: your identity, role, goals, values
-2. Edit `context/preferences/writing-style.md`: your voice, tone, anti-patterns
-3. Optionally add your first venture, customer, or project using the `_TEMPLATE.md` files
-
----
-
-### Step 5: Verify the hooks loaded
-
-Start a fresh Claude Code session in any directory. Then ask Claude:
-
-> Read CLAUDE.md and ARCHITECTURE.md from my brain. Then summarize: who am I and what does this brain contain?
-
-You should get back a response based on the profile you filled in.
-
-Also verify the auto-injected reminder fires. Type any prompt and look for the system message starting with `LOAD-BEARING INFERENCE CHECK`. If you see it, the UserPromptSubmit hook is working.
-
-If neither verification works:
-- Check `~/.claude/settings.json` has the `hooks` block with the correct path
-- Check `~/personal-brain/logs/load-brain.log` and `sync-start.log` for hook errors
-- Confirm python3, git, bash are on PATH
-
----
-
-### Step 6: Wire the brain into other projects
-
-When you open Claude Code in a non-brain directory (e.g. `~/myproject/`), the SessionStart hook still fires (because the hooks are in your user settings, not one project). The brain context loads regardless of working directory.
-
-Optional: add a project-level `CLAUDE.md` in each working project that gives Claude project-specific orientation on top of the brain.
-
----
-
-### Step 7: Understand the indexing setup
-
-This is how Claude finds the right files for any task. Three layers, all auto-loaded by the SessionStart hook.
-
-**Layer 1: The routing table (in `ARCHITECTURE.md`)**
-
-Maps task types to starting directories. Claude's first-pass librarian. Read once at session start, used to route every prompt.
-
-**Layer 2: Per-directory `_INDEX.md` files**
-
-Every `context/` subdirectory has an `_INDEX.md` listing its files with one-line descriptions and freshness dates. The `load-brain.py` hook concatenates ALL `_INDEX.md` files at session start and injects them.
-
-**Layer 3: Keyword-triggered context pointers (`keyword-map.json` + `keyword-inject.py`)**
-
-When you submit a prompt, `keyword-inject.py` matches your prompt text against the map and surfaces relevant file paths inline.
-
-To see what keywords exist:
+`.claude-plugin/commands/` holds a few ready-made commands (`/status`, `/week-retro`, `/office-hours` and others). To use them:
 
 ```bash
-cat ~/personal-brain/.claude-plugin/hooks/keyword-map.json
+mkdir -p ~/.claude/commands && cp ~/personal-brain/.claude-plugin/commands/*.md ~/.claude/commands/
 ```
 
-To add a new keyword trigger: edit `keyword-map.json` and add a `"keyword": "context/path/to/file.md"` entry.
+Read each one first and delete the ones that do not fit your work. Several were written for a sales-led business.
 
-**What auto-injects vs. what Claude pulls on demand**
+Skills in `skills/` are installed the same way into `~/.claude/skills/`. See `skills/README.md`.
 
-| Auto-injected at SessionStart | Pulled by Claude on demand |
-|---|---|
-| `CLAUDE.md` (session behavior) | Specific files matched to the task |
-| Routing table from `ARCHITECTURE.md` | Files referenced by `_INDEX.md` entries |
-| All `_INDEX.md` files (concatenated) | Files surfaced via keyword-inject |
-| Flat file listing (fallback) | Anything Claude looks up explicitly |
+## Step 7: Final check
 
-So at session start, Claude has the MAP but not the territory. It pulls the territory (specific markdown files) only as the conversation needs it. This keeps the context window clean.
+| Test | Do this | Passes when |
+|---|---|---|
+| Core loads | New session: "Who am I, and which file told you?" | It answers from `profile.md` and names it |
+| Routing | "What do you know about <a person or project you added>?" | It reads that room's index, then the file |
+| Sync out | Ask it to add a line to a file in the brain, wait a minute, look at your repository online | A new commit named `brain-sync: ...` |
+| Sync in | Edit a file on the git host's website, then start a new session | The session sees the edit |
+| Health | `python .claude-plugin/hooks/brain_health.py` | `0 problem(s)` |
+| Tools | `python -m unittest discover -s tools/tests` | All tests pass |
 
----
-
-### Step 8: Daily use
-
-| When | What happens |
-|---|---|
-| Start of session | `sync-start.sh` runs `git pull` to get latest from any other machine |
-| Start of session | `load-brain.py` injects CLAUDE.md, the routing table, and all `_INDEX.md` files |
-| Every prompt you send | `ask-over-assume-reminder.json` injects the load-bearing inference check |
-| Every prompt you send | `keyword-inject.py` matches your prompt against `keyword-map.json` and surfaces relevant context files |
-| End of session | `capture.py` scans for trigger phrases ("remember," "save this," etc.) and appends to `_inbox.md` |
-| End of session | `sync-stop.sh` commits any changes and pushes to GitHub |
-
-You don't run any of this manually. It's all automatic once Step 3 is done.
+Then go to `INGEST.md` to bring your existing data in.
 
 ---
 
-## Updating Across Machines
+## A second computer
 
-When you change the brain on one machine:
+Repeat steps 1, 4 and 5, and in step 2 clone **your private repository** directly:
 
 ```bash
-cd ~/personal-brain
-git add .
-git commit -m "Updated X"
-git push
+git clone https://github.com/YOUR_USERNAME/YOUR_PRIVATE_REPO.git ~/personal-brain
 ```
 
-(The Stop hook does this automatically if anything changed during the session.)
+Keep the folder in the same place relative to your home folder on every computer. The hook registration (`settings.json`) and the import line are per computer and do not sync.
 
-On any other machine, before your next session:
+## macOS and Linux
 
-```bash
-cd ~/personal-brain
-git pull
-```
-
-(The SessionStart hook does this automatically.)
-
----
+- Paths are `/Users/you/personal-brain` (macOS) or `/home/you/personal-brain` (Linux).
+- Use `python3` where a command above says `python`. The hooks find whichever one works.
+- Everything else is the same.
 
 ## Troubleshooting
 
-### "Claude isn't using brain context"
+**The session does not seem to know the brain.** Check the import line (step 4) and the hooks (step 5). Then run the start hooks by hand and read what they print:
 
-Most likely cause: the hooks aren't registered.
+```bash
+bash ~/personal-brain/.claude-plugin/hooks/sync-start.sh
+bash ~/personal-brain/.claude-plugin/hooks/run-python.sh ~/personal-brain/.claude-plugin/hooks/load-brain.py
+```
 
-1. Check `~/.claude/settings.json` exists and its `hooks` block points to your brain location
-2. Check `~/personal-brain/logs/load-brain.log`: if empty or missing, the SessionStart hook isn't firing
-3. Run the SessionStart hook manually to see errors:
-   ```bash
-   bash ~/personal-brain/.claude-plugin/hooks/sync-start.sh
-   bash ~/personal-brain/.claude-plugin/hooks/run-python.sh ~/personal-brain/.claude-plugin/hooks/load-brain.py
-   ```
-4. Restart Claude Code
+**Nothing is being pushed.** Read `~/personal-brain/logs/sync-stop.log`. Run `git -C ~/personal-brain push` by hand to see the real error. The usual causes are a sign-in that expired and a file too large for the host.
 
-### "The load-bearing inference check isn't firing"
+**The health check says "two computers changed the same lines".** Both copies edited the same part of a file before either synced. The hook undoes its own attempt and leaves your files as you had them, with your change saved in a commit on this computer. In the brain folder, tell your AI: "Run git pull --rebase in my brain, show me each conflict with both versions, and let me choose." Then the next sync goes through. Until you do, this computer keeps working but stops sending and receiving changes.
 
-1. Confirm `.claude-plugin/hooks/ask-over-assume-reminder.json` exists
-2. Confirm the `hooks` block in `~/.claude/settings.json` lists it under `UserPromptSubmit`
-3. If your `~/.claude/settings.json` has its OWN UserPromptSubmit hook, they may conflict
+**Every hook seems to run twice.** They are registered twice. Each script should appear once in `~/.claude/settings.json`.
 
-### "Sync isn't working"
+**A push is refused for a large file.** The size guard leaves out files over 50 MB, but a file committed before the guard existed can still block you. Ask your AI to remove it from the unpushed commits, and move the file to your raw folder (`INGEST.md`, section 2).
 
-- Check `~/personal-brain/logs/sync-start.log` and `sync-stop.log`
-- Verify git credentials work: `cd ~/personal-brain && git pull` and `git push` manually
-- Make sure `python3`, `git`, `bash` are on PATH
+**The hooks are silent by design.** Every hook exits cleanly on an error so it can never block a session. The price is that failures are quiet. The health check is how you find them: it runs at every session start and puts problems at the top.
 
-### "Claude is trying to use built-in memory tools instead of the brain"
+## If your git host is down, or you stop using all of this
 
-Tell it: "Stop. Read the markdown files in `~/personal-brain`. Don't use any built-in memory or scratchpad tools." This is documented as an anti-pattern in `CLAUDE.md` but some sessions still try to fall back to internal memory.
-
-### "Slash commands aren't working"
-
-The files in `.claude-plugin/commands/` are not installed by this setup, and they use a `${CLAUDE_PLUGIN_ROOT}` path that is not set when the hooks are registered directly. Treat them as reference until you adapt them to your own paths.
-
----
-
-## What If The Brain Repo Goes Down?
-
-The brain is just markdown files. If GitHub is down, all tooling fails, or any tool breaks:
-
-- The folder still exists on disk
-- You can read every file with any text editor
-- You can re-explain context to any AI manually using the files as reference
-- Nothing is locked into a proprietary format
-
-This is by design. See `ARCHITECTURE.md` Design Doctrine.
+The brain is a folder of text files on your disk. Every file opens in any editor, and any AI can be handed the files by hand. Nothing here is in a format that needs this template to read it.

@@ -1,10 +1,10 @@
 ---
 description: "Drafts content (LinkedIn posts, blog posts, etc.) in your voice. Loads your writing style and content preferences."
-argument-hint: "<topic or idea> — e.g., 'post about the partnership launch' or 'react to the latest industry trend'"
+argument-hint: "<topic or idea> - e.g., 'post about the partnership launch' or 'react to the latest industry trend'"
 allowed-tools: Read, Write, Glob, Grep
 ---
 
-# /post-writer — Content Drafting in Your Voice
+# /post-writer - Content Drafting in Your Voice
 
 Draft content that actually sounds like you.
 
@@ -12,7 +12,7 @@ Draft content that actually sounds like you.
 
 Always read these before drafting:
 
-1. `context/preferences/writing-style.md` — voice rules, anti-patterns, AI tells to avoid
+1. `context/preferences/writing-style.md` - voice rules, anti-patterns, AI tells to avoid
 2. Any relevant project files in `context/projects/`
 3. Any relevant venture files in `context/ventures/`
 
@@ -27,10 +27,10 @@ Always read these before drafting:
 
 ## Output Format
 
-1. **The draft** — presented clean, ready to paste
-2. **Character count** — show "X / 3,000" so headroom is visible
-3. **Why this works** — 2-3 bullets on hook choice, angle, and CTA
-4. **Variations** — offer: "want a different hook?" / "shorter?" / "more contrarian?"
+1. **The draft** - presented clean, ready to paste
+2. **Character count** - show "X / 3,000" so headroom is visible
+3. **Why this works** - 2-3 bullets on hook choice, angle, and CTA
+4. **Variations** - offer: "want a different hook?" / "shorter?" / "more contrarian?"
 
 ## Anti-Repetition Check
 
